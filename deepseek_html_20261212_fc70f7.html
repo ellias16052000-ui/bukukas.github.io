@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buku Kas</title>
+<style>
+  :root{
+    --kuning:#FFD400;
+    --kuning-muda:#FFF8D6;
+    --kuning-tua:#E6BE00;
+    --gelap:#2b2b2b;
+    --abu:#777;
+    --hijau:#1a8f3c;
+    --merah:#c62828;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:'Segoe UI',Tahoma,Verdana,sans-serif;
+    background:var(--kuning-muda);
+    color:var(--gelap);
+    padding:16px;
+  }
+  .app{
+    max-width:640px;
+    margin:0 auto;
+    background:#fff;
+    border-radius:16px;
+    box-shadow:0 6px 20px rgba(0,0,0,.12);
+    overflow:hidden;
+    border-top:6px solid var(--kuning);
+  }
+  header{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:16px 20px;
+    background:var(--kuning);
+  }
+  /* ===== LOGO (kosong, isi sendiri) ===== */
+  .logo{
+    width:48px;height:48px;border-radius:50%;
+    background:#fff;
+    border:2px dashed var(--kuning-tua);
+    display:flex;align-items:center;justify-content:center;
+    font-size:11px;color:var(--abu);text-align:center;line-height:1.1;
+    flex-shrink:0;
+  }
+  .logo img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+  /* ===== NAMA (kosong, isi sendiri) ===== */
+  .brand{flex:1}
+  .brand h1{margin:0;font-size:1.25rem;font-weight:700;color:#3a2f00}
+  .brand small{color:#5c4d00;font-size:.75rem}
+
+  .saldo{
+    padding:16px 20px;
+    background:var(--kuning-muda);
+    border-bottom:1px solid #f0e6a8;
+    text-align:center;
+  }
+  .saldo span{display:block;font-size:.8rem;color:var(--abu);margin-bottom:4px}
+  .saldo strong{font-size:1.9rem;color:#3a2f00}
+  .saldo .info{font-size:.72rem;color:#8a7a1a;margin-top:4px}
+
+  .form{padding:16px 20px;display:grid;gap:10px}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  input,select,button{
+    font:inherit;padding:10px 12px;border-radius:8px;
+    border:1px solid #e0d9b0;background:#fff;color:var(--gelap);
+  }
+  input,select{flex:1;min-width:0}
+  input:focus,select:focus{outline:2px solid var(--kuning-tua);border-color:transparent}
+  button{
+    background:var(--kuning);border:none;font-weight:700;cursor:pointer;
+    color:#3a2f00;transition:filter .15s;
+  }
+  button:hover{filter:brightness(.95)}
+  .btn-tambah{min-width:110px}
+
+  .bagian{padding:0 20px 16px}
+  .judul-bagian{
+    font-size:.78rem;font-weight:700;color:#5c4d00;text-transform:uppercase;
+    letter-spacing:.04em;margin:14px 0 8px;
+  }
+  /* ===== GRID 30 TANGGAL ===== */
+  .grid-tgl{
+    display:grid;
+    grid-template-columns:repeat(6,1fr);
+    gap:6px;
+  }
+  @media(max-width:420px){ .grid-tgl{grid-template-columns:repeat(5,1fr)} }
+  .tgl-btn{
+    position:relative;
+    padding:10px 4px 8px;
+    border:1px solid #e6dcaa;
+    border-radius:10px;
+    background:#fffdf0;
+    cursor:pointer;
+    text-align:center;
+    font-weight:700;
+    font-size:.9rem;
+    color:#5c4d00;
+    transition:all .15s;
+  }
+  .tgl-btn small{
+    display:block;font-weight:400;font-size:.6rem;color:var(--abu);
+    margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .tgl-btn:hover{background:#fff3c2;border-color:var(--kuning-tua)}
+  .tgl-btn.aktif{
+    background:var(--kuning);border-color:var(--kuning-tua);
+    box-shadow:0 0 0 2px #ffe873 inset;
+  }
+  .tgl-btn.ada-data::after{
+    content:'';position:absolute;top:5px;right:5px;
+    width:6px;height:6px;border-radius:50%;background:var(--hijau);
+  }
+  .tgl-btn.aktif::after{background:#7a5d00}
+
+  /* ===== PANEL HISTORI ===== */
+  .panel{
+    margin-top:12px;
+    border:1px solid #f0e6a8;
+    border-radius:12px;
+    overflow:hidden;
+    display:none;
+  }
+  .panel.buka{display:block}
+  .panel-head{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:10px 14px;background:var(--kuning-muda);
+    border-bottom:1px solid #f0e6a8;
+  }
+  .panel-head h2{margin:0;font-size:.95rem;color:#3a2f00}
+  .panel-head .tutup{
+    background:none;border:none;font-size:1rem;cursor:pointer;color:var(--abu);
+    padding:2px 8px;border-radius:6px;font-weight:700;
+  }
+  .panel-head .tutup:hover{background:#f3e9b0;color:var(--gelap)}
+  .ringkas{
+    display:flex;gap:8px;padding:10px 14px;flex-wrap:wrap;
+  }
+  .ringkas div{
+    flex:1;min-width:90px;background:#fffdf0;border:1px solid #f0e6a8;
+    border-radius:8px;padding:6px 10px;font-size:.78rem;
+  }
+  .ringkas b{display:block;font-size:.95rem;margin-top:2px}
+  .ringkas .masuk b{color:var(--hijau)}
+  .ringkas .keluar b{color:var(--merah)}
+  .ringkas .sisa b{color:#3a2f00}
+
+  table{width:100%;border-collapse:collapse;font-size:.88rem}
+  thead th{
+    background:#fffdf0;text-align:left;padding:8px;
+    font-weight:600;color:#5c4d00;font-size:.72rem;text-transform:uppercase;
+  }
+  tbody td{padding:8px;border-top:1px solid #f2ecd0;vertical-align:top}
+  .masuk{color:var(--hijau);font-weight:600}
+  .keluar{color:var(--merah);font-weight:600}
+  .hapus{
+    background:none;border:none;cursor:pointer;font-size:1rem;
+    padding:2px 6px;color:var(--abu);border-radius:6px;
+  }
+  .hapus:hover{color:var(--merah);background:#fdecec}
+  .kosong{text-align:center;color:var(--abu);padding:20px 8px;font-size:.85rem}
+
+  .footer{
+    display:flex;gap:8px;padding:12px 20px 20px;flex-wrap:wrap;
+  }
+  .footer button{flex:1;min-width:130px;font-size:.82rem;padding:9px}
+  .footer .sekunder{background:#f3efd6}
+  .footer .bahaya{background:#fdecec;color:var(--merah)}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <!-- GANTI LOGO: letakkan <img src="logo.png"> di dalam div ini -->
+    <div class="logo" id="logoBox">LOGO</div>
+    <div class="brand">
+      <!-- GANTI NAMA: tulis nama aplikasi Anda di sini -->
+      <h1><span class="nama" id="namaApp">Nama Aplikasi</span></h1>
+      <small>Buku kas pribadi · offline</small>
+    </div>
+  </header>
+
+  <div class="saldo">
+    <span>Saldo total (semua tanggal)</span>
+    <strong id="saldo">Rp 0</strong>
+    <div class="info" id="saldoInfo">Belum ada transaksi</div>
+  </div>
+
+  <div class="form">
+    <div class="row">
+      <input type="text" id="ket" placeholder="Keterangan (mis. Gaji, Makan)" maxlength="60">
+      <input type="number" id="nominal" placeholder="Nominal (Rp)" min="1" step="1">
+    </div>
+    <div class="row">
+      <select id="jenis">
+        <option value="masuk">Pemasukan</option>
+        <option value="keluar">Pengeluaran</option>
+      </select>
+      <select id="tanggal" title="Tanggal (1–30)"></select>
+      <button class="btn-tambah" onclick="tambah()">Tambah</button>
+    </div>
+  </div>
+
+  <div class="bagian">
+    <div class="judul-bagian">Pilih tanggal (1–30)</div>
+    <div class="grid-tgl" id="gridTgl"></div>
+
+    <!-- PANEL HISTORI -->
+    <div class="panel" id="panel">
+      <div class="panel-head">
+        <h2 id="panelJudul">Histori</h2>
+        <button class="tutup" onclick="tutupPanel()">✕</button>
+      </div>
+      <div class="ringkas" id="ringkas"></div>
+      <table>
+        <thead>
+          <tr>
+            <th>Keterangan</th>
+            <th style="width:80px">Jenis</th>
+            <th style="width:110px;text-align:right">Nominal</th>
+            <th style="width:36px"></th>
+          </tr>
+        </thead>
+        <tbody id="isiPanel"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="footer">
+    <button class="sekunder" onclick="ekspor()">Ekspor CSV</button>
+    <button class="sekunder" onclick="document.getElementById('impor').click()">Impor CSV</button>
+    <button class="bahaya" onclick="hapusSemua()">Hapus semua</button>
+    <input type="file" id="impor" accept=".csv" hidden onchange="imporFile(event)">
+  </div>
+
+</div>
+
+<script>
+const KEY = 'bukuKasPribadi_v2';
+const JML_TGL = 30;
+let data = JSON.parse(localStorage.getItem(KEY) || '[]');
+let tglAktif = null;
+
+const fmt = n => 'Rp ' + n.toLocaleString('id-ID');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const simpan = () => localStorage.setItem(KEY, JSON.stringify(data));
+
+/* Isi dropdown tanggal 1..30 */
+(function isiDropdown(){
+  const sel = document.getElementById('tanggal');
+  for(let i=1;i<=JML_TGL;i++){
+    const o = document.createElement('option');
+    o.value = i; o.textContent = 'Tgl ' + i;
+    sel.appendChild(o);
+  }
+  sel.value = new Date().getDate() <= JML_TGL ? new Date().getDate() : 1;
+})();
+
+/* Bangun grid 30 tombol tanggal */
+function renderGrid(){
+  const grid = document.getElementById('gridTgl');
+  grid.innerHTML = '';
+  for(let i=1;i<=JML_TGL;i++){
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'tgl-btn' + (tglAktif === i ? ' aktif' : '');
+    btn.innerHTML = i + '<small id="s' + i + '"></small>';
+    btn.onclick = () => bukaTanggal(i);
+    grid.appendChild(btn);
+  }
+  // tandai tanggal yang punya data + tampilkan total harian kecil
+  for(let i=1;i<=JML_TGL;i++){
+    const items = data.filter(t => Number(t.tgl) === i);
+    const small = document.getElementById('s' + i);
+    if(items.length){
+      grid.children[i-1].classList.add('ada-data');
+      const total = items.reduce((s,t)=> s + (t.jenis==='masuk'? t.nominal : -t.nominal), 0);
+      small.textContent = (total>=0?'+':'') + total.toLocaleString('id-ID');
+      small.style.color = total>=0 ? 'var(--hijau)' : 'var(--merah)';
+    } else {
+      small.textContent = '—';
+    }
+  }
+}
+
+function bukaTanggal(i){
+  tglAktif = i;
+  renderGrid();
+
+  const items = data.filter(t => Number(t.tgl) === i)
+                    .sort((a,b)=> b.id - a.id);
+  const masuk  = items.filter(t=>t.jenis==='masuk').reduce((s,t)=>s+t.nominal,0);
+  const keluar = items.filter(t=>t.jenis==='keluar').reduce((s,t)=>s+t.nominal,0);
+  const sisa = masuk - keluar;
+
+  // saldo kumulatif s/d tanggal ini
+  let kumulatif = 0;
+  for(const t of data){
+    if(Number(t.tgl) <= i) kumulatif += (t.jenis==='masuk' ? t.nominal : -t.nominal);
+  }
+
+  document.getElementById('panelJudul').textContent = 'Histori Tanggal ' + i;
+  document.getElementById('ringkas').innerHTML =
+    `<div class="masuk">Pemasukan<b>${fmt(masuk)}</b></div>` +
+    `<div class="keluar">Pengeluaran<b>${fmt(keluar)}</b></div>` +
+    `<div class="sisa">Sisa hari ini<b>${fmt(sisa)}</b></div>` +
+    `<div class="sisa">Saldo s/d tgl ${i}<b>${fmt(kumulatif)}</b></div>`;
+
+  const tbody = document.getElementById('isiPanel');
+  tbody.innerHTML = '';
+  if(!items.length){
+    tbody.innerHTML = '<tr><td colspan="4" class="kosong">Belum ada transaksi di tanggal ini.</td></tr>';
+  } else {
+    for(const t of items){
+      const idx = data.indexOf(t);
+      const tr = document.createElement('tr');
+      tr.innerHTML =
+        `<td>${esc(t.ket)}</td>` +
+        `<td class="${t.jenis}">${t.jenis==='masuk'?'Masuk':'Keluar'}</td>` +
+        `<td style="text-align:right" class="${t.jenis}">${fmt(t.nominal)}</td>` +
+        `<td><button class="hapus" title="Hapus" onclick="hapus(${idx})">✕</button></td>`;
+      tbody.appendChild(tr);
+    }
+  }
+  document.getElementById('panel').classList.add('buka');
+  document.getElementById('panel').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function tutupPanel(){
+  document.getElementById('panel').classList.remove('buka');
+  tglAktif = null;
+  renderGrid();
+}
+
+function hitungSaldoTotal(){
+  let total = 0, n = 0;
+  for(const t of data){
+    total += (t.jenis==='masuk' ? t.nominal : -t.nominal);
+    n++;
+  }
+  document.getElementById('saldo').textContent = fmt(total);
+  document.getElementById('saldoInfo').textContent =
+    n ? n + ' transaksi tersimpan' : 'Belum ada transaksi';
+}
+
+function renderSemua(){
+  hitungSaldoTotal();
+  renderGrid();
+  if(tglAktif) bukaTanggal(tglAktif);
+  simpan();
+}
+
+function tambah(){
+  const ket = document.getElementById('ket').value.trim();
+  const nominal = parseInt(document.getElementById('nominal').value, 10);
+  const jenis = document.getElementById('jenis').value;
+  const tgl = parseInt(document.getElementById('tanggal').value, 10);
+
+  if(!ket || !nominal || nominal <= 0 || !tgl){
+    alert('Isi keterangan, nominal (>0), dan tanggal (1–30).');
+    return;
+  }
+  data.push({ id: Date.now(), ket, nominal, jenis, tgl });
+  document.getElementById('ket').value = '';
+  document.getElementById('nominal').value = '';
+  renderSemua();
+  // otomatis buka tanggal transaksi agar langsung terlihat
+  bukaTanggal(tgl);
+  document.getElementById('ket').focus();
+}
+
+function hapus(i){
+  if(confirm('Hapus transaksi ini?')){
+    data.splice(i,1);
+    renderSemua();
+  }
+}
+
+function hapusSemua(){
+  if(!data.length) return;
+  if(confirm('Hapus SEMUA transaksi? Tidak bisa dibatalkan.')){
+    data = [];
+    tglAktif = null;
+    document.getElementById('panel').classList.remove('buka');
+    renderSemua();
+  }
+}
+
+function ekspor(){
+  if(!data.length){ alert('Belum ada data untuk diekspor.'); return; }
+  const baris = [['Tanggal','Keterangan','Jenis','Nominal']];
+  data.slice().sort((a,b)=> a.tgl - b.tgl || a.id - b.id)
+      .forEach(t => baris.push([t.tgl, t.ket, t.jenis==='masuk'?'Pemasukan':'Pengeluaran', t.nominal]));
+  const csv = baris.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\r\n');
+  const blob = new Blob(['\ufeff'+csv], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'buku-kas-' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function imporFile(e){
+  const f = e.target.files[0];
+  if(!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const teks = String(reader.result).replace(/^\ufeff/,'');
+      const lines = teks.split(/\r?\n/).filter(l=>l.trim());
+      const rows = lines.slice(1).map(l => {
+        const m = l.match(/("([^"]|"")*"|[^,]*)(,|$)/g).map(x => x.replace(/,$/,''));
+        return m.map(c => c.replace(/^"|"$/g,'').replace(/""/g,'"'));
+      });
+      let n = 0;
+      for(const r of rows){
+        if(r.length < 4) continue;
+        const tgl = parseInt(String(r[0]).replace(/[^\d]/g,''),10);
+        const nominal = parseInt(String(r[3]).replace(/[^\d-]/g,''),10);
+        if(!tgl || tgl<1 || tgl>JML_TGL || !nominal) continue;
+        data.push({
+          id: Date.now() + n,
+          tgl,
+          ket: r[1] || '(impor)',
+          jenis: /masuk|pemasukan/i.test(r[2]) ? 'masuk' : 'keluar',
+          nominal: Math.abs(nominal)
+        });
+        n++;
+      }
+      renderSemua();
+      alert(n + ' transaksi diimpor.');
+    }catch(err){
+      alert('Gagal mengimpor: ' + err.message);
+    }
+  };
+  reader.readAsText(f);
+  e.target.value = '';
+}
+
+// inisialisasi
+renderSemua();
+</script>
+</body>
+</html>
